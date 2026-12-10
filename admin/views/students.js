@@ -27,7 +27,8 @@
 
 import { api } from "../../assets/api.js";
 import {
-  esc, $, on, render, ageAt, toastOk, toastErr, downloadCSV, plural, debounce,
+  esc, $, on, render, ageAt, fmtDate, toastOk, toastErr, downloadCSV, plural,
+  debounce,
 } from "../../assets/ui.js";
 
 // -----------------------------------------------------------------------------
@@ -212,18 +213,24 @@ export async function show(app) {
   // the same question a few thousand times over while sorting.
   for (const s of students) s._age = ageAt(s.birth_date, today);
 
-  render(app, `<div class="wrap page">
+  render(app, `<div class="wrap page studentpage">
     <div class="page-head">
       <div>
         <h1>Students</h1>
         <div class="sub" id="count"></div>
       </div>
       <div class="btn-row">
+        <button class="btn btn-sm" id="print">Print</button>
         <button class="btn btn-sm" id="csv">Download this list</button>
       </div>
     </div>
 
-    <div class="card">
+    <!-- Only ever seen on paper. A printed list with no caption is a mystery
+         page: six columns of children and nothing saying which children, in
+         what order, or when it was run off. -->
+    <div class="printhead" id="printhead"></div>
+
+    <div class="card no-print">
       <div class="field" style="margin-bottom:.75rem">
         <input type="search" id="q" value="${esc(st.q)}" autocomplete="off"
                placeholder="Search by student or family name…">
@@ -262,7 +269,7 @@ export async function show(app) {
       </div>
     </div>
 
-    <div class="card mt" id="sortpanel"></div>
+    <div class="card mt no-print" id="sortpanel"></div>
 
     <div id="results" class="mt"></div>
   </div>`);
@@ -328,11 +335,58 @@ export async function show(app) {
       <div class="small faint mt">Then by name, A → Z.</div>` : ""}`);
   }
 
+  // ---------------------------------------------------------------------------
+  // The printed caption
+  //
+  // Everything the screen says through the state of its controls has to be said
+  // in words on paper, because none of those controls are printed. A sheet that
+  // just lists children, with no note of which children or in what order, is
+  // worse than useless at a planning meeting — somebody will read it as the
+  // whole program.
+  // ---------------------------------------------------------------------------
+  function describe() {
+    const bits = [{
+      active: "Active students", inactive: "Inactive students",
+      archived: "Archived students", all: "Every student on record",
+    }[st.status]];
+    if (st.sex !== "all") bits.push(st.sex === "female" ? "girls only" : "boys only");
+    if (st.ageMin !== "" && st.ageMax !== "") bits.push(`ages ${st.ageMin} to ${st.ageMax}`);
+    else if (st.ageMin !== "") bits.push(`aged ${st.ageMin} and up`);
+    else if (st.ageMax !== "") bits.push(`aged ${st.ageMax} and under`);
+    if (st.q.trim()) bits.push(`matching “${st.q.trim()}”`);
+    return bits.join(" · ");
+  }
+
+  function sortSentence() {
+    // Written exactly as the panel writes it on screen, labels and all, so the
+    // sheet and the page it came off cannot be read as saying different things.
+    const parts = st.stack.map((s) => `${SORTS[s.key].label} — ${SORTS[s.key][s.dir]}`);
+    // The standing tiebreaker, unless the reader already sorted by name and
+    // would be told the same thing twice.
+    if (!st.stack.some((s) => s.key === "name")) parts.push(`Name — ${SORTS.name.asc}`);
+    return parts.length === 1
+      ? "In alphabetical order by name."
+      : `Sorted by ${parts.join("; then ")}.`;
+  }
+
+  function drawPrintHead(n) {
+    render("#printhead", `<img src="../assets/koinonia-logo.jpg" alt=""
+        class="sheet-mark" width="44" height="44">
+      <div>
+        <h2>Students</h2>
+        <div class="printsub">${esc(describe())}</div>
+        <div class="printsub">${esc(sortSentence())}</div>
+        <div class="printsub">${plural(n, "student", "students")}
+          · printed ${esc(fmtDate(today))}</div>
+      </div>`);
+  }
+
   function drawTable() {
     const rows = matching();
     const shown = st.status === "all" ? "student" : `${st.status} student`;
     render("#count", `${plural(students.length, "student on record", "students on record")}
       · showing ${rows.length.toLocaleString()}`);
+    drawPrintHead(rows.length);
 
     if (!rows.length) {
       return render("#results", `<div class="empty">
@@ -343,7 +397,7 @@ export async function show(app) {
       </div>`);
     }
 
-    render("#results", `<div class="card" style="padding:0">
+    render("#results", `<div class="card tablecard" style="padding:0">
       <div class="table-scroll"><table class="studenttable">
         <thead><tr>${COLUMNS.map(([key, label]) => {
           const at = st.stack.findIndex((s) => s.key === key);
@@ -359,8 +413,8 @@ export async function show(app) {
         <tbody>${rows.map(rowHTML).join("")}</tbody>
       </table></div>
     </div>
-    <div class="small faint mt">Click a column heading to sort by it, or to put an
-      existing sort in first place. Click it again to turn it round.
+    <div class="small faint mt no-print">Click a column heading to sort by it, or
+      to put an existing sort in first place. Click it again to turn it round.
       ${shown === "student" ? "" : `Only ${esc(shown)}s are listed.`}</div>`);
   }
 
@@ -485,6 +539,8 @@ export async function show(app) {
     }
     redraw();
   });
+
+  $("#print").addEventListener("click", () => window.print());
 
   $("#csv").addEventListener("click", () => {
     const rows = matching();
