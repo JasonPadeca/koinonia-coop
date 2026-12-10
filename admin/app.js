@@ -11,6 +11,7 @@ import { esc, $, render, toast, toastErr, loading } from "../assets/ui.js";
 
 import * as Dashboard  from "./views/dashboard.js";
 import * as Families   from "./views/families.js";
+import * as Students   from "./views/students.js";
 import * as Semesters  from "./views/semesters.js";
 import * as Enrollment from "./views/enrollment.js";
 import * as Volunteers from "./views/volunteers.js";
@@ -49,6 +50,7 @@ const ROUTES = [
   ["#/",                       Dashboard.show],
   ["#/families",               Families.list],
   ["#/families/:id",           Families.detail],
+  ["#/students",               Students.show],
   ["#/semesters",              Semesters.list],
   ["#/semesters/:id",          Semesters.detail],
   ["#/periods/:id",            Semesters.periodDetail],
@@ -79,6 +81,7 @@ const NAV = [
   ["#/",           "Dashboard"],
   ["#/applications", "Applications"],
   ["#/families",   "Families"],
+  ["#/students",   "Students"],
   ["#/semesters",  "Semesters"],
   ["#/registration", "Registration"],
   ["#/enrollment", "Class Sign-up"],
@@ -99,7 +102,7 @@ const NAV = [
   // from before they existed, needsFresh reloads once rather than letting a
   // page fail with "api.something is not a function".
   if (needsFresh(["registrationReport", "sendRegistrationNotice", "registerFamily",
-                   "emailDiagnose"])) return;
+                   "emailDiagnose", "students"])) return;
 
   if (!IS_CONFIGURED) {
     return render(app, `<div class="centered">

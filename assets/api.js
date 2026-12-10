@@ -328,6 +328,28 @@ export const api = {
   async updateChild(id, fields)   { const db = await client(); return unwrap(await db.from("children").update(fields).eq("id", id).select().single()); },
   async archiveChild(id, on)      { return this.updateChild(id, { archived_at: on ? new Date().toISOString() : null, active: !on }); },
 
+  /**
+   * Every student on record, with the family each one belongs to.
+   *
+   * The families list already returns children nested, but only the few columns
+   * that list prints. The students page sorts and filters on the rest, and it
+   * wants one flat array rather than a tree, so it asks for its own.
+   *
+   * Archived students come back too. Deciding whom to show is the page's job,
+   * and fetching the lot once means switching that filter costs nothing — this
+   * is a few hundred rows at the very most.
+   */
+  async students() {
+    const db = await client();
+    return unwrap(await db.from("children")
+      .select(`id, family_id, first_name, last_name, birth_date, sex, active,
+               inactive_reason, archived_at, email, phone, allergies,
+               medical_notes, notes,
+               families(id, display_name, last_name, primary_email,
+                        primary_phone, active, archived_at)`)
+      .order("first_name"));
+  },
+
   // --- Semesters, periods, classes ---
   async semesters({ includeArchived = false } = {}) {
     const db = await client();
