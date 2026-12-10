@@ -24,7 +24,7 @@
 
 import { json, preflight, requireAdmin, serviceClient } from "../_shared/deps.ts";
 import {
-  invitationEmail, confirmationEmail, registrationNoticeEmail, helperRequestEmail,
+  invitationEmail, confirmationEmail, registrationNoticeEmail,
   openMailer,
 } from "../_shared/email.ts";
 
@@ -37,7 +37,7 @@ const SAMPLE_SEMESTER = "Test Semester 2099";
 const SAMPLE_URL = "https://example.invalid/coop/register/#SAMPLE-LINK-NOT-REAL";
 
 const TEMPLATES = [
-  "invitation", "confirmation", "registration_notice", "helper_request",
+  "invitation", "confirmation", "registration_notice",
 ] as const;
 type Template = typeof TEMPLATES[number];
 
@@ -218,16 +218,6 @@ Deno.serve(async (req) => {
         });
         break;
 
-      case "helper_request":
-        // Uses the saved wording, so this previews what parents will really
-        // get — including any edits made on the helper email page.
-        mail = helperRequestEmail({
-          programName, parentName: SAMPLE_PARENT, semesterName: SAMPLE_SEMESTER,
-          portalUrl: SAMPLE_URL,
-          subject: s?.helper_email_subject ?? null,
-          body: s?.helper_email_body ?? null,
-        });
-        break;
     }
 
     const mailer = await openMailer(db);

@@ -61,10 +61,11 @@ export async function show(app) {
   const others = board.others ?? [];
   const count = (p) => Object.keys(p.assigned ?? {}).length;
   const done = parents.filter((p) => count(p) >= target).length;
-  const replied = parents.filter((p) => p.replied).length;
-
+  // No "replied" count and no "no reply" filter any more. Both measured
+  // answers to a request email that no longer exists, so from here they could
+  // only go one way — everybody silent for ever, which is not a list worth
+  // filtering by. An old "&show=silent" bookmark falls through to everybody.
   const shown = filter === "unplaced" ? parents.filter((p) => count(p) < target)
-    : filter === "silent" ? parents.filter((p) => !p.replied)
     : parents;
 
   render(app, `<div class="wrap page helper-page">
@@ -83,8 +84,6 @@ export async function show(app) {
       <div class="stat ${done < parents.length ? "attn" : ""}">
         <span class="n">${done}/${parents.length}</span>
         <div class="l">Parents placed</div></div>
-      <div class="stat"><span class="n">${replied}</span>
-        <div class="l">Replied to the email</div></div>
       <div class="stat"><span class="n">${target}</span>
         <div class="l">Classes each</div></div>
       ${others.length ? `<div class="stat"><span class="n">${others.length}</span>
@@ -93,13 +92,11 @@ export async function show(app) {
 
     <div class="btn-row mt">
       ${[["all", `Everybody (${parents.length})`],
-         ["unplaced", `Still to place (${parents.length - done})`],
-         ["silent", `No reply (${parents.length - replied})`]]
+         ["unplaced", `Still to place (${parents.length - done})`]]
         .map(([k, label]) => `<a class="btn btn-sm ${filter === k ? "btn-primary" : ""}"
           href="#/helpers?semester=${esc(semester.id)}&show=${k}">${esc(label)}</a>`).join("")}
       <div class="spacer"></div>
       <button class="btn btn-sm" id="addother">+ Add a helper</button>
-      <a class="btn btn-sm" href="#/helpers/email?semester=${esc(semester.id)}">Email parents…</a>
     </div>
 
     <div class="helper-layout mt">
@@ -108,9 +105,9 @@ export async function show(app) {
           : `<div class="empty"><h3>Nobody here</h3>
              <p>No parents match this filter.</p></div>`}
 
-        <!-- Always shown, whatever the filter above says: the filters are
-             questions about who has answered the email and who still owes the
-             co-op classes, and neither question applies to these people. -->
+        <!-- Always shown, whatever the filter above says: the filter asks who
+             still owes the co-op their classes, and a grandmother helping as a
+             favour owes nobody anything. -->
         ${others.length ? `<div class="helper-others">
           <h3>Helpers from outside the co-op families</h3>
           <p class="tiny muted">Not parents of enrolled children, and not
@@ -268,7 +265,7 @@ function rect(p, board, target, kind = "parent") {
             ? `<div class="hr-wants">Offered:
                 ${p.wants.map((w) => `<span class="chip-sm">${esc(w.class)}</span>`).join("")}</div>`
             : `<div class="hr-wants muted">Replied — not this semester.</div>`)
-        : `<div class="hr-wants muted">No reply to the email yet.</div>`}
+        : ""}
 
     ${p.note ? `<div class="hr-note">“${esc(p.note)}”</div>` : ""}
 
@@ -287,7 +284,8 @@ function rect(p, board, target, kind = "parent") {
         </label>`;
       }).join("")}
     </div>
-    ${community ? "" : `<div class="tiny faint">★ marks a class they offered to take.</div>`}
+    ${!community && (p.wants ?? []).length
+      ? `<div class="tiny faint">★ marks a class they offered to take.</div>` : ""}
   </div>`;
 }
 

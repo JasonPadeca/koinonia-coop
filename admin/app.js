@@ -21,7 +21,6 @@ import * as Applications from "./views/applications.js";
 import * as Registration from "./views/registration.js";
 import * as Proposals  from "./views/proposals.js";
 import * as Helpers from "./views/helpers.js";
-import * as HelperEmail from "./views/helper-email.js";
 import * as PrintRecord from "./views/print-record.js";
 import * as Website    from "./views/website.js";
 import * as Exports    from "./views/exports.js";
@@ -68,7 +67,6 @@ const ROUTES = [
   ["#/enrollment",             Enrollment.show],
   ["#/volunteers",             Volunteers.show],
   ["#/helpers",                Helpers.show],
-  ["#/helpers/email",          HelperEmail.show],
   ["#/website",                Website.show],
   ["#/website/:page",          Website.page],
   ["#/exports",                Exports.show],

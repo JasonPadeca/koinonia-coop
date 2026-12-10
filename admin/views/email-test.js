@@ -29,8 +29,6 @@ const TEMPLATES = [
    "Sent when class sign-up opens. The real one carries a link unique to the family."],
   ["confirmation", "Class choices received",
    "Sent back to a family after they choose classes, listing what each child got."],
-  ["helper_request", "Can you help with a class?",
-   "Sent when asking parents to volunteer. Uses the wording saved on the helper email page."],
 ];
 
 export async function show(app) {
