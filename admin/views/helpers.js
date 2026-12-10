@@ -9,6 +9,10 @@
 // parents across twenty classes is not reading; they are scanning for red. So
 // the state has to be legible at arm's length and must not require counting.
 //
+// Who goes where is decided by the people running the co-op and typed in
+// here. The board does not gather preferences and never asks anybody: it is
+// the record of a decision, not the means of making one.
+//
 // Beside it, every class with what it wants and what it has. Both halves come
 // from ONE call, so they cannot disagree about a number — a board saying a
 // parent is placed while the pane says the class is empty would be worse than
@@ -55,16 +59,17 @@ export async function show(app) {
   const target = board.target ?? 2;
   const parents = board.parents ?? [];
   // Adults from outside the enrolled families. Kept apart from the parents
-  // above, not mixed in: they were never sent the interest email, so "no reply
-  // yet" would be a lie about them, and the target that turns a parent's
-  // rectangle green is a share of the work they were never asked to take.
+  // above, not mixed in: the target that turns a parent's rectangle green is a
+  // share of the work these people were never asked to take.
   const others = board.others ?? [];
   const count = (p) => Object.keys(p.assigned ?? {}).length;
   const done = parents.filter((p) => count(p) >= target).length;
-  // No "replied" count and no "no reply" filter any more. Both measured
-  // answers to a request email that no longer exists, so from here they could
-  // only go one way — everybody silent for ever, which is not a list worth
-  // filtering by. An old "&show=silent" bookmark falls through to everybody.
+  // Nothing here reads what a parent once offered. The form they offered on
+  // is gone, so a rectangle saying "Offered: Baking" would be describing a
+  // choice nobody can make, change or match any more — and the ones with no
+  // offer on file, which is now everybody new, would look like the exception.
+  // The rows are still in the database; they are just not what this screen is
+  // about. An old "&show=silent" bookmark falls through to everybody.
   const shown = filter === "unplaced" ? parents.filter((p) => count(p) < target)
     : parents;
 
@@ -240,7 +245,6 @@ function rect(p, board, target, kind = "parent") {
   const state = community ? "is-other"
     : n >= target ? "is-done" : n > 0 ? "is-part" : "is-none";
 
-  const wantedIn = new Set((p.wants ?? []).map((w) => String(w.class_id)));
   const sub = community
     ? [p.email, p.phone].filter(Boolean).join(" · ") || "No contact details on file"
     : `${p.family ?? ""}${p.email ? ` · ${p.email}` : ""}`;
@@ -260,12 +264,7 @@ function rect(p, board, target, kind = "parent") {
     ${community
       ? (n ? `<div class="hr-wants muted">${plural(n, "class", "classes")} this semester.</div>`
            : `<div class="hr-wants muted">Not placed in anything yet.</div>`)
-      : p.replied
-        ? ((p.wants ?? []).length
-            ? `<div class="hr-wants">Offered:
-                ${p.wants.map((w) => `<span class="chip-sm">${esc(w.class)}</span>`).join("")}</div>`
-            : `<div class="hr-wants muted">Replied — not this semester.</div>`)
-        : ""}
+      : ""}
 
     ${p.note ? `<div class="hr-note">“${esc(p.note)}”</div>` : ""}
 
@@ -279,13 +278,11 @@ function rect(p, board, target, kind = "parent") {
             <option value="">—</option>
             ${per.classes.map((c) => `<option value="${esc(c.id)}"
               ${cur && cur.class_id === c.id ? "selected" : ""}>${
-                esc(c.name)}${wantedIn.has(String(c.id)) ? " ★" : ""}</option>`).join("")}
+                esc(c.name)}</option>`).join("")}
           </select>
         </label>`;
       }).join("")}
     </div>
-    ${!community && (p.wants ?? []).length
-      ? `<div class="tiny faint">★ marks a class they offered to take.</div>` : ""}
   </div>`;
 }
 
