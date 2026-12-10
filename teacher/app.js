@@ -261,6 +261,18 @@ async function classView(classId) {
       </div>
     </div>
 
+    <!-- What the class is, and what it asks of a child beforehand. A teacher
+         was the one person who could not see either: both have been in the
+         payload all along, and families have read them on the sign-up page
+         since before the class was assigned to anybody. Somebody being asked
+         "can he bring his own machine?" on the first morning should not have
+         to go and find the sign-up page to answer. -->
+    ${c.description || c.prerequisites ? `<div class="card mb">
+      ${c.description ? `<p>${esc(c.description)}</p>` : ""}
+      ${c.prerequisites ? `<p class="prereq"><strong>Prerequisites:</strong>
+        ${esc(c.prerequisites)}</p>` : ""}
+    </div>` : ""}
+
     ${meeting ? `<div class="weekbar">
       <a class="btn btn-sm ${prev ? "" : "is-disabled"}"
          href="${prev ? q(prev) : "#"}" ${prev ? "" : 'aria-disabled="true" tabindex="-1"'}>← Previous</a>
