@@ -1569,3 +1569,48 @@ dialog::backdrop { background: rgba(20, 18, 16, .55); backdrop-filter: blur(2px)
   .studenttable td, .studenttable th { padding: .3rem .35rem; }
   .studenttable tbody tr:hover { background: none; }
 }
+
+/* --- Students, coloured by gender ----------------------------------------
+   A stripe and a wash, scannable at arm's length when somebody is looking
+   for "the girls in this age band". Never the only signal: the Gender column
+   says it in words beside it, and a child with no gender on file gets no
+   stripe rather than a third colour that would have to be explained. */
+:root { --girl: #c2185b; --boy: #1565c0; }
+@media (prefers-color-scheme: dark) { :root { --girl: #f48fb1; --boy: #7fb4ea; } }
+
+.srow > td:first-child { border-left: 3px solid transparent; padding-left: .45rem; }
+.srow.g-female > td:first-child { border-left-color: var(--girl); }
+.srow.g-male   > td:first-child { border-left-color: var(--boy); }
+.srow.g-female > td { background: color-mix(in srgb, var(--girl) 7%, transparent); }
+.srow.g-male   > td { background: color-mix(in srgb, var(--boy)  7%, transparent); }
+/* Hover has to win, or the row the cursor is on stops being obvious. */
+.studenttable tbody tr.srow:hover > td { background: var(--surface-2); }
+
+@media print {
+  /* Backgrounds are dropped by most printers anyway; the stripe survives and
+     keeps the sheet scannable in a way the word alone does not. */
+  .srow > td { background: none !important; }
+  .srow > td:first-child { border-left-width: 4px; }
+}
+
+/* --- Helpers from outside the co-op families -----------------------------
+   Neutral, not red. The colour on a parent's rectangle means "still owes the
+   co-op classes"; a grandmother doing one class as a favour owes nobody
+   anything, and a red bar beside her name would be read as a problem to
+   chase. Set apart under their own heading for the same reason. */
+.helper-rect.is-other { border-left-color: var(--border-strong); }
+
+.helper-others {
+  margin-top: 1.25rem; padding-top: 1rem;
+  border-top: 1px dashed var(--border-strong);
+  display: flex; flex-direction: column; gap: .6rem;
+}
+.helper-others > h3 { margin: 0; }
+.helper-others > p { margin: 0 0 .25rem; }
+
+@media (prefers-color-scheme: dark) {
+  /* A 7% wash disappears against a dark surface. The stripe carries it on its
+     own, but the point of the wash is scanning a whole column at once. */
+  .srow.g-female > td { background: color-mix(in srgb, var(--girl) 13%, transparent); }
+  .srow.g-male   > td { background: color-mix(in srgb, var(--boy)  13%, transparent); }
+}

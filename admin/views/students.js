@@ -421,7 +421,11 @@ export async function show(app) {
   function rowHTML(s) {
     const status = statusOf(s);
     const badge = { active: "badge-ok", inactive: "badge-warn", archived: "" }[status];
-    return `<tr>
+    // Colour never carries anything on its own here — the Gender column says
+    // the same thing in words, and a child whose gender is not recorded gets
+    // no stripe rather than a third colour nobody would be able to name.
+    const tint = s.sex === "female" ? " g-female" : s.sex === "male" ? " g-male" : "";
+    return `<tr class="srow${tint}">
       <td>
         <a href="#/families/${esc(s.family_id)}">${esc(nameOf(s)) || "<em>No name</em>"}</a>
         ${s.allergies || s.medical_notes
