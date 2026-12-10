@@ -102,7 +102,8 @@ const NAV = [
   // from before they existed, needsFresh reloads once rather than letting a
   // page fail with "api.something is not a function".
   if (needsFresh(["registrationReport", "sendRegistrationNotice", "registerFamily",
-                   "emailDiagnose", "students", "notifyTeacherAssigned"])) return;
+                   "emailDiagnose", "students", "notifyTeacherAssigned",
+                   "communityHelpers"])) return;
 
   if (!IS_CONFIGURED) {
     return render(app, `<div class="centered">

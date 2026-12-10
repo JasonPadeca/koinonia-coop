@@ -638,7 +638,7 @@ export async function classDetail(app, { id }) {
         `<span class="badge ${full ? "badge-ok" : "badge-warn"}">${n}/${d.wanted}</span>`;
       render(host, (d.helpers ?? []).length
         ? `<div class="table-scroll"><table>
-            <thead><tr><th>Parent</th><th>Family</th><th>Contact</th><th>Note</th></tr></thead>
+            <thead><tr><th>Helper</th><th>Family</th><th>Contact</th><th>Note</th></tr></thead>
             <tbody>${d.helpers.map((h) => `<tr>
               <td><strong>${esc(h.name)}</strong></td>
               <td class="small muted">${esc(h.family ?? "")}</td>

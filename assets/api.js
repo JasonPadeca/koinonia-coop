@@ -746,6 +746,45 @@ export const api = {
     return unwrap(await db.rpc("class_adult_helper_list", { p_class_id: classId }));
   },
 
+  // --- Community helpers ---
+  //
+  // Adults who help in classes but are not parents of enrolled children: a
+  // grandmother, a church member, somebody's uncle who is known to everybody.
+  // They have no sign-in and no interest form; an administrator places them.
+
+  async communityHelpers({ includeInactive = false } = {}) {
+    const db = await client();
+    let q = db.from("community_helpers").select("*")
+      .order("first_name").order("last_name", { nullsFirst: false });
+    if (!includeInactive) q = q.eq("active", true);
+    return unwrap(await q);
+  },
+
+  async createCommunityHelper(fields) {
+    const db = await client();
+    return unwrap(await db.from("community_helpers").insert(fields).select().single());
+  },
+
+  async updateCommunityHelper(id, fields) {
+    const db = await client();
+    return unwrap(await db.from("community_helpers")
+      .update(fields).eq("id", id).select().single());
+  },
+
+  async assignCommunityHelper(helperId, classId, note = null) {
+    const db = await client();
+    return unwrap(await db.rpc("assign_community_helper", {
+      p_helper_id: helperId, p_class_id: classId, p_note: note,
+    }));
+  },
+
+  async removeCommunityHelper(helperId, periodId) {
+    const db = await client();
+    return unwrap(await db.rpc("remove_community_helper", {
+      p_helper_id: helperId, p_period_id: periodId,
+    }));
+  },
+
   /** Ask parents to say what they would help with. */
   sendHelperRequest(semesterId, parentIds, wording = {}) {
     return this.callFunction("admin-invites", {
