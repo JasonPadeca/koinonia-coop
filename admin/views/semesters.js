@@ -441,17 +441,15 @@ async function classDialog(period, existing, siblings = []) {
         placeholder: "Fellowship Hall", hint: "Where the class meets. Appears on the printed roster." },
       { name: "description", label: "Description", type: "textarea", value: existing?.description,
         hint: "Families see this on the class sign-up page." },
+      // No hints on these three. The labels say what they are, and a
+      // paragraph of explanation under each box was three paragraphs of
+      // noise between the description and the capacity.
       { name: "prerequisites", label: "Prerequisites", type: "textarea",
-        value: existing?.prerequisites,
-        hint: "What a child needs before taking this — \"must be able to read music\". "
-            + "Nothing here is enforced; it is for the parent to judge." },
+        value: existing?.prerequisites },
       { name: "materials", label: "Materials", type: "textarea",
-        value: existing?.materials,
-        hint: "What to bring or buy — \"a sewing machine\", \"an apron and a shoebox\"." },
+        value: existing?.materials },
       { name: "class_fees", label: "Class fees", type: "textarea",
-        value: existing?.class_fees,
-        hint: "In your own words — \"$15, payable to the teacher on the first day\". "
-            + "Nothing is charged or tracked here; the money changes hands off the system." },
+        value: existing?.class_fees },
       { name: "capacity", label: "Capacity", type: "number", min: 0, value: existing?.capacity,
         hint: "Leave blank for no limit. Enforced by the database, not the browser." },
       { name: "adult_helper_limit", label: "Adult helpers wanted", type: "number", min: 0,
