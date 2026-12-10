@@ -464,6 +464,8 @@ function renderOption(cls, child, period, editable, hasSeatThisPeriod = false) {
         <span class="name">${esc(cls.name)}</span>
         ${meta ? `<span class="meta">${esc(meta)}</span>` : ""}
         ${cls.description ? `<span class="meta">${esc(cls.description)}</span>` : ""}
+        ${cls.prerequisites ? `<span class="meta prereq"><strong>Prerequisites:</strong>
+          ${esc(cls.prerequisites)}</span>` : ""}
         ${!eligible ? `<span class="why">${esc(reasons.join(" · "))} — not eligible for ${esc(child.first_name)}</span>` : ""}
         ${eligible && full && !waitlisted
           ? `<span class="why">This class is full. Ticking this puts

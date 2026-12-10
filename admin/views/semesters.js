@@ -441,6 +441,11 @@ async function classDialog(period, existing, siblings = []) {
         placeholder: "Fellowship Hall", hint: "Where the class meets. Appears on the printed roster." },
       { name: "description", label: "Description", type: "textarea", value: existing?.description,
         hint: "Families see this on the class sign-up page." },
+      { name: "prerequisites", label: "Prerequisites", type: "textarea",
+        value: existing?.prerequisites,
+        hint: "What a child needs before taking this — \"must be able to read music\", "
+            + "\"bring your own machine\". Shown to families beside the description. "
+            + "Nothing here is enforced; it is for the parent to judge." },
       { name: "capacity", label: "Capacity", type: "number", min: 0, value: existing?.capacity,
         hint: "Leave blank for no limit. Enforced by the database, not the browser." },
       { name: "adult_helper_limit", label: "Adult helpers wanted", type: "number", min: 0,
@@ -525,7 +530,11 @@ export async function classDetail(app, { id }) {
       <strong>Over capacity.</strong> This class has ${s.registered_count} registrations
       for a capacity of ${s.capacity}.</div>` : ""}
 
-    ${cls.description ? `<div class="card mb"><p>${esc(cls.description)}</p></div>` : ""}
+    ${cls.description || cls.prerequisites ? `<div class="card mb">
+      ${cls.description ? `<p>${esc(cls.description)}</p>` : ""}
+      ${cls.prerequisites ? `<p class="prereq"><strong>Prerequisites:</strong>
+        ${esc(cls.prerequisites)}</p>` : ""}
+    </div>` : ""}
 
     <div class="stats mb">
       ${statTile(s.registered_count ?? 0, "Enrolled")}

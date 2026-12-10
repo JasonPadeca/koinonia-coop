@@ -1614,3 +1614,18 @@ dialog::backdrop { background: rgba(20, 18, 16, .55); backdrop-filter: blur(2px)
   .srow.g-female > td { background: color-mix(in srgb, var(--girl) 13%, transparent); }
   .srow.g-male   > td { background: color-mix(in srgb, var(--boy)  13%, transparent); }
 }
+
+/* --- Class prerequisites -------------------------------------------------
+   Set apart from the description, because they answer a different question:
+   the description says what the class is, this says what it asks of the child
+   before they can take it. A parent skimming twenty classes should be able to
+   see there is a condition without reading for one.
+
+   Not red, and not a warning. "Bring your own machine" is a note, not a
+   problem, and nothing here is enforced — age and sex are the only
+   requirements the database checks. */
+.prereq {
+  border-left: 3px solid var(--border-strong);
+  padding-left: .6rem;
+}
+.prereq strong { font-weight: 700; }

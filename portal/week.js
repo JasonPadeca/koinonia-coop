@@ -183,6 +183,8 @@ async function openClass(classId, meeting) {
       c.location ? ` · ${esc(c.location)}` : ""}</p>
 
     ${c.description ? `<p class="mt">${esc(c.description)}</p>` : ""}
+    ${c.prerequisites ? `<p class="mt prereq"><strong>Prerequisites:</strong>
+      ${esc(c.prerequisites)}</p>` : ""}
 
     ${posts.length ? `<div class="mt2">
       <h4>Notes &amp; handouts</h4>
