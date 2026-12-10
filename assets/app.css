@@ -1615,17 +1615,18 @@ dialog::backdrop { background: rgba(20, 18, 16, .55); backdrop-filter: blur(2px)
   .srow.g-male   > td { background: color-mix(in srgb, var(--boy)  13%, transparent); }
 }
 
-/* --- Class prerequisites -------------------------------------------------
-   Set apart from the description, because they answer a different question:
-   the description says what the class is, this says what it asks of the child
-   before they can take it. A parent skimming twenty classes should be able to
-   see there is a condition without reading for one.
+/* --- Class notes: prerequisites, materials, fees -------------------------
+   Set apart from the description, because they answer different questions:
+   the description says what the class is, these say what it asks of the
+   child, what to bring, and what it costs. A parent skimming twenty classes
+   should be able to see there are conditions without reading for them.
 
-   Not red, and not a warning. "Bring your own machine" is a note, not a
-   problem, and nothing here is enforced — age and sex are the only
-   requirements the database checks. */
-.prereq {
+   Not red, and not a warning. "Bring your own machine" and "$15 on the first
+   day" are notes, not problems. Nothing here is enforced or charged — age
+   and sex are the only requirements the database checks, and no money moves
+   through this system. */
+.classnote {
   border-left: 3px solid var(--border-strong);
   padding-left: .6rem;
 }
-.prereq strong { font-weight: 700; }
+.classnote strong { font-weight: 700; }

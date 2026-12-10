@@ -10,7 +10,7 @@ import { api } from "../../assets/api.js";
 import {
   esc, $, render, fmtDate, fmtTimeRange, eligibilityLabel, ageAt,
   familyPhone, familyEmail,
-  toastOk, toastErr, plural, formDialog, confirmDialog, modal,
+  toastOk, toastErr, plural, formDialog, confirmDialog, modal, classNotes,
 } from "../../assets/ui.js";
 import { refresh, go } from "../app.js";
 import { statusBadge } from "./dashboard.js";
@@ -443,9 +443,15 @@ async function classDialog(period, existing, siblings = []) {
         hint: "Families see this on the class sign-up page." },
       { name: "prerequisites", label: "Prerequisites", type: "textarea",
         value: existing?.prerequisites,
-        hint: "What a child needs before taking this — \"must be able to read music\", "
-            + "\"bring your own machine\". Shown to families beside the description. "
+        hint: "What a child needs before taking this — \"must be able to read music\". "
             + "Nothing here is enforced; it is for the parent to judge." },
+      { name: "materials", label: "Materials", type: "textarea",
+        value: existing?.materials,
+        hint: "What to bring or buy — \"a sewing machine\", \"an apron and a shoebox\"." },
+      { name: "class_fees", label: "Class fees", type: "textarea",
+        value: existing?.class_fees,
+        hint: "In your own words — \"$15, payable to the teacher on the first day\". "
+            + "Nothing is charged or tracked here; the money changes hands off the system." },
       { name: "capacity", label: "Capacity", type: "number", min: 0, value: existing?.capacity,
         hint: "Leave blank for no limit. Enforced by the database, not the browser." },
       { name: "adult_helper_limit", label: "Adult helpers wanted", type: "number", min: 0,
@@ -530,10 +536,9 @@ export async function classDetail(app, { id }) {
       <strong>Over capacity.</strong> This class has ${s.registered_count} registrations
       for a capacity of ${s.capacity}.</div>` : ""}
 
-    ${cls.description || cls.prerequisites ? `<div class="card mb">
+    ${cls.description || classNotes(cls) ? `<div class="card mb">
       ${cls.description ? `<p>${esc(cls.description)}</p>` : ""}
-      ${cls.prerequisites ? `<p class="prereq"><strong>Prerequisites:</strong>
-        ${esc(cls.prerequisites)}</p>` : ""}
+      ${classNotes(cls)}
     </div>` : ""}
 
     <div class="stats mb">

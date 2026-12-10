@@ -366,3 +366,33 @@ export function debounce(fn, ms = 250) {
   let t;
   return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
+
+/**
+ * The three free-text notes a class carries, in the order a parent needs
+ * them: can my child take this, what must we bring, what does it cost.
+ *
+ * One function rather than the same three lines written out on the sign-up
+ * page, the portal card, the class page in the office and the teacher's
+ * page. Four copies of a list like this drift — somebody adds a fourth note
+ * in one place and the other three quietly stop agreeing about what a class
+ * is. The four screens now cannot disagree.
+ *
+ * None of it is enforced or charged. Age and sex are the only requirements
+ * the database checks, and no money moves through this system; these are
+ * sentences the co-op writes for a parent to read.
+ *
+ * `tag` is span on the sign-up page, where these sit inside a label and a
+ * block element would be wrong; `extra` carries that page's own class.
+ */
+export function classNotes(c, { tag = "p", extra = "" } = {}) {
+  return [
+    ["Prerequisites", c?.prerequisites],
+    ["Materials", c?.materials],
+    ["Class fee", c?.class_fees],
+  ]
+    .filter(([, value]) => value)
+    .map(([label, value]) =>
+      `<${tag} class="classnote${extra ? ` ${extra}` : ""}">` +
+      `<strong>${label}:</strong> ${esc(value)}</${tag}>`)
+    .join("");
+}

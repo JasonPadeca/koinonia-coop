@@ -9,7 +9,7 @@
 import { familyApi, IS_CONFIGURED } from "../assets/api.js";
 import {
   esc, $, render, fmtDate, fmtTimeRange, eligibilityLabel,
-  toastErr, toastOk, plural,
+  toastErr, toastOk, plural, classNotes,
 } from "../assets/ui.js";
 
 const app = $("#app");
@@ -464,8 +464,7 @@ function renderOption(cls, child, period, editable, hasSeatThisPeriod = false) {
         <span class="name">${esc(cls.name)}</span>
         ${meta ? `<span class="meta">${esc(meta)}</span>` : ""}
         ${cls.description ? `<span class="meta">${esc(cls.description)}</span>` : ""}
-        ${cls.prerequisites ? `<span class="meta prereq"><strong>Prerequisites:</strong>
-          ${esc(cls.prerequisites)}</span>` : ""}
+        ${classNotes(cls, { tag: "span", extra: "meta" })}
         ${!eligible ? `<span class="why">${esc(reasons.join(" · "))} — not eligible for ${esc(child.first_name)}</span>` : ""}
         ${eligible && full && !waitlisted
           ? `<span class="why">This class is full. Ticking this puts

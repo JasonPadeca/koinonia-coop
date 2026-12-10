@@ -19,6 +19,7 @@
 import { auth, api, IS_CONFIGURED, needsFresh } from "../assets/api.js";
 import {
   esc, $, render, fmtDate, fmtTimeRange, toastOk, toastErr, plural, eligibilityLabel,
+  classNotes,
 } from "../assets/ui.js";
 
 const app = document.getElementById("app");
@@ -267,10 +268,9 @@ async function classView(classId) {
          since before the class was assigned to anybody. Somebody being asked
          "can he bring his own machine?" on the first morning should not have
          to go and find the sign-up page to answer. -->
-    ${c.description || c.prerequisites ? `<div class="card mb">
+    ${c.description || classNotes(c) ? `<div class="card mb">
       ${c.description ? `<p>${esc(c.description)}</p>` : ""}
-      ${c.prerequisites ? `<p class="prereq"><strong>Prerequisites:</strong>
-        ${esc(c.prerequisites)}</p>` : ""}
+      ${classNotes(c)}
     </div>` : ""}
 
     ${meeting ? `<div class="weekbar">

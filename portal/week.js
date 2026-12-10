@@ -14,7 +14,7 @@
 
 import { api } from "../assets/api.js";
 import {
-  esc, $, render, fmtDate, fmtTimeRange, toastErr, plural,
+  esc, $, render, fmtDate, fmtTimeRange, toastErr, plural, classNotes,
 } from "../assets/ui.js";
 
 export async function render_(container, { meetings, onNeedsRefresh }) {
@@ -183,8 +183,7 @@ async function openClass(classId, meeting) {
       c.location ? ` · ${esc(c.location)}` : ""}</p>
 
     ${c.description ? `<p class="mt">${esc(c.description)}</p>` : ""}
-    ${c.prerequisites ? `<p class="mt prereq"><strong>Prerequisites:</strong>
-      ${esc(c.prerequisites)}</p>` : ""}
+    ${classNotes(c, { extra: "mt" })}
 
     ${posts.length ? `<div class="mt2">
       <h4>Notes &amp; handouts</h4>
