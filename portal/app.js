@@ -313,7 +313,11 @@ const PAGES = [
   ["/",             "This week"],
   ["/family",       "Your family"],
   ["/registration", "Registration"],
-  ["/helping",      "Helping out"],
+  // "Helping out" is hidden. The co-op decided to work out who helps where by
+  // asking people, not by collecting ticks in a form. The page and its module
+  // are left in place and still work — putting the line back below, and the
+  // route back in route(), is the whole of restoring it.
+  // ["/helping",      "Helping out"],
   ["/proposals",    "Propose a class"],
 ];
 
@@ -337,7 +341,10 @@ async function route() {
   shownPath = path;
 
   if (path === "/family") return familyPage();
-  if (path === "/helping") return helpingPage();
+  // Hidden with the tab above. currentPath() only returns paths listed in
+  // PAGES, so an old "#/helping" link in somebody's inbox quietly lands on
+  // This week rather than on an error.
+  // if (path === "/helping") return helpingPage();
   if (path === "/registration") return registrationPage();
   if (path === "/proposals") return proposalsPage();
   return home();
