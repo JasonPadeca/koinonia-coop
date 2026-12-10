@@ -32,6 +32,8 @@ export async function show(app) {
         ${row("Program name", settings.program_name)}
         ${row("Class sign-up link address", settings.registration_base_url,
               "The address families are sent. Must point at this site's /coop/register/ page.")}
+        ${row("Teacher sign-in address", settings.teacher_base_url,
+              "Where a teacher is sent when they are given a class. Must point at this site's /coop/teacher/ page. Left blank, the notice goes out without a link rather than with a wrong one.")}
         ${row("Sending address", settings.from_email,
               "The From address on invitation and confirmation emails. Must be the mail account you send through, or one of its verified aliases.")}
         ${row("Sender name", settings.from_name)}
@@ -108,6 +110,9 @@ export async function show(app) {
         { name: "registration_base_url", label: "Class sign-up link address",
           value: settings.registration_base_url ?? `${location.origin}/coop/register/`,
           hint: "Families' links are built from this. It must end at /coop/register/." },
+        { name: "teacher_base_url", label: "Teacher sign-in address",
+          value: settings.teacher_base_url ?? `${location.origin}/coop/teacher/`,
+          hint: "Put in the notice sent when somebody is given a class. It must end at /coop/teacher/." },
         { name: "from_email", label: "Sending address", type: "email", value: settings.from_email,
           hint: "Must be the account set as SMTP_USER, or one of its verified aliases. Anything else is refused by the mail server." },
         { name: "from_name", label: "Sender name", value: settings.from_name },

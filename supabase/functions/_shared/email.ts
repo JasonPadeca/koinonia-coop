@@ -412,3 +412,84 @@ export function helperRequestEmail(opts: {
   return { subject, html, text };
 }
 
+
+/**
+ * "You are teaching this class."
+ *
+ * Sent when an administrator puts somebody in class_teachers. Being added to a
+ * class is the only thing in the system that silently hands a person both a
+ * job and an account, and until this existed it did so without telling them.
+ *
+ * Deliberately carries the particulars — when, where, which ages — rather than
+ * only a link. A teacher reading this on a phone in a car park should be able
+ * to answer "what have I been given?" without signing in to anything, and the
+ * answer should still be in their inbox in August when they have forgotten.
+ */
+export function teacherAssignedEmail(opts: {
+  programName: string;
+  teacherName: string;
+  className: string;
+  semesterName: string;
+  whenText?: string | null;
+  location?: string | null;
+  ages?: string | null;
+  startsOn?: string | null;
+  teacherUrl?: string | null;
+}): Email {
+  const facts: [string, string | null | undefined][] = [
+    ["Semester", opts.semesterName],
+    ["When", opts.whenText],
+    ["Where", opts.location],
+    ["Who it is for", opts.ages],
+    ["First class", opts.startsOn],
+  ];
+  const known = facts.filter(([, v]) => v != null && String(v).trim() !== "");
+
+  const rows = known.map(([k, v]) =>
+    `<tr><td style="padding:4px 14px 4px 0;color:#8a7f73;white-space:nowrap;vertical-align:top;">${esc(k)}</td>
+         <td style="padding:4px 0;"><strong>${esc(String(v))}</strong></td></tr>`).join("");
+
+  // No link rather than a wrong one. A teacher sent to a page that asks for a
+  // family invitation token concludes the system is broken and stops trying.
+  const signIn = opts.teacherUrl
+    ? `${button(opts.teacherUrl, "Open Your Class")}
+       <p style="font-size:14px;color:#6b625a;background:#efece7;padding:12px 14px;border-radius:4px;">
+         Sign in with this email address — the one this message was sent to.
+         There is no password; you will be sent a code.</p>`
+    : `<p style="font-size:14px;color:#6b625a;background:#efece7;padding:12px 14px;border-radius:4px;">
+         You can sign in on the co-op's website with this email address — the
+         one this message was sent to. There is no password; you will be sent
+         a code.</p>`;
+
+  const html = layout(opts.programName, `
+    <h1 style="font-size:24px;margin:0 0 16px;font-weight:600;">You are teaching ${esc(opts.className)}</h1>
+    <p>Hello ${esc(opts.teacherName)},</p>
+    <p>You have been added as the teacher of <strong>${esc(opts.className)}</strong>.</p>
+    <table style="border-collapse:collapse;margin:18px 0;font-size:15px;">${rows}</table>
+    <p>Signing in shows you your class list, the families' contact details, and
+       who is helping you.</p>
+    ${signIn}
+    <p style="margin-top:24px;">If this is not right, or you cannot take the
+       class, please reply to this message and tell us.</p>`);
+
+  const text = [
+    `You are teaching ${opts.className}`, "",
+    `Hello ${opts.teacherName},`, "",
+    `You have been added as the teacher of ${opts.className}.`, "",
+    ...known.map(([k, v]) => `${k}: ${v}`),
+    "",
+    `Signing in shows you your class list, the families' contact details, and`,
+    `who is helping you.`, "",
+    opts.teacherUrl ? `${opts.teacherUrl}\n` : "",
+    `Sign in with this email address. There is no password; you will be sent a code.`,
+    "",
+    `If this is not right, or you cannot take the class, please reply and tell us.`,
+  ].join("\n");
+
+  return {
+    to: "",
+    subject: `You are teaching ${opts.className} — ${opts.semesterName}`,
+    html,
+    text,
+  };
+}

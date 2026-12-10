@@ -653,6 +653,12 @@ export async function classDetail(app, { id }) {
 
   $("#addvolunteer").addEventListener("click", () => addVolunteer(cls, semester));
 
+  // Bound here, once. #addteacher lives in the card head, which drawClassTeachers
+  // does not re-render — binding it in there stacked a fresh listener on every
+  // redraw, so adding a second teacher in one visit opened two dialogs, a third
+  // opened three, and each one did its own insert.
+  $("#addteacher").addEventListener("click", () => addTeacherDialog(cls));
+
   drawClassTeachers(cls);
 
   app.querySelectorAll("[data-rmvol]").forEach((b) =>
@@ -1052,50 +1058,35 @@ async function drawClassTeachers(cls) {
           ${a.teachers && !a.teachers.active
             ? `<div class="tiny" style="color:var(--warn)">This teacher is inactive and cannot sign in.</div>` : ""}</td>
         <td class="right nowrap">
+          <button class="btn btn-sm" data-notify="${esc(a.teacher_id)}"
+                  title="Email them the class details">Send details</button>
           <button class="btn btn-sm btn-ghost" data-unassign="${esc(a.id)}">Remove</button></td>
       </tr>`).join("")}</tbody></table></div>`
     : `<p class="muted">Nobody can sign in to see this class yet.</p>`);
 
-  $("#addteacher").addEventListener("click", async () => {
-    const existing = await api.teachers().catch(() => []);
-    const already = new Set(assigned.map((a) => a.teacher_id));
-    const free = existing.filter((t) => !already.has(t.id));
-
-    const v = await formDialog({
-      title: `Who teaches ${cls.name}?`,
-      submitLabel: "Add",
-      fields: [
-        { name: "teacher_id", label: "Teacher", type: "select",
-          options: [...free.map((t) => ({
-            value: t.id, label: `${t.display_name || t.email}` })),
-            { value: "__new", label: "— Somebody new —" }],
-          hint: free.length ? "" : "No teachers on file yet — add somebody new." },
-        { name: "display_name", label: "Name (if new)", placeholder: "Walter Otis" },
-        { name: "email", label: "Email (if new)", type: "email",
-          hint: "They sign in with this address. It does not have to be a family address — a grandparent or hired instructor can teach without a child in the co-op." },
-      ],
-    });
-    if (!v) return;
-
-    try {
-      let teacherId = v.teacher_id;
-      if (!teacherId || teacherId === "__new") {
-        if (!v.email) return toastErr("A new teacher needs an email address to sign in with.");
-        const t = await api.createTeacher({
-          email: v.email.trim().toLowerCase(),
-          display_name: v.display_name?.trim() || null,
-        });
-        teacherId = t.id;
+  document.querySelectorAll("[data-notify]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      const a = assigned.find((x) => x.teacher_id === b.dataset.notify);
+      const ok = await confirmDialog("Email them the class details?",
+        `${a?.teachers?.display_name || a?.teachers?.email} will be sent the `
+        + `particulars of ${cls.name} and a link to sign in. Send it even if `
+        + `they have had it before — people lose emails.`,
+        "Send");
+      if (!ok) return;
+      const label = b.textContent;
+      b.disabled = true;
+      b.textContent = "Sending…";
+      try {
+        const sent = await api.notifyTeacherAssigned(cls.id, b.dataset.notify);
+        if (sent?.ok) toastOk(`Sent to ${sent.sent_to}.`);
+        else toastErr(sent?.error ?? "Could not send.");
+      } catch (e) {
+        toastErr(e.message);
+      } finally {
+        b.disabled = false;
+        b.textContent = label;
       }
-      await api.assignTeacher(cls.id, teacherId);
-      toastOk("Added.");
-      drawClassTeachers(cls);
-    } catch (e) {
-      toastErr(e.message.includes("duplicate") || e.message.includes("unique")
-        ? "There is already a teacher with that email address — pick them from the list instead."
-        : e.message);
-    }
-  });
+    }));
 
   document.querySelectorAll("[data-unassign]").forEach((b) =>
     b.addEventListener("click", async () => {
@@ -1110,4 +1101,73 @@ async function drawClassTeachers(cls) {
         drawClassTeachers(cls);
       } catch (e) { toastErr(e.message); }
     }));
+}
+
+/**
+ * "Who teaches this?" — pick somebody on file, or name somebody new.
+ *
+ * Reads the current assignments itself rather than closing over a list that
+ * may be a redraw out of date, which also lets it be bound once.
+ */
+async function addTeacherDialog(cls) {
+  const [existing, assigned] = await Promise.all([
+    api.teachers().catch(() => []),
+    api.classTeachers(cls.id).catch(() => []),
+  ]);
+  const already = new Set(assigned.map((a) => a.teacher_id));
+  const free = existing.filter((t) => !already.has(t.id));
+
+  const v = await formDialog({
+    title: `Who teaches ${cls.name}?`,
+    submitLabel: "Add",
+    fields: [
+      { name: "teacher_id", label: "Teacher", type: "select",
+        options: [...free.map((t) => ({
+          value: t.id, label: `${t.display_name || t.email}` })),
+          { value: "__new", label: "— Somebody new —" }],
+        hint: free.length ? "" : "No teachers on file yet — add somebody new." },
+      { name: "display_name", label: "Name (if new)", placeholder: "Walter Otis" },
+      { name: "email", label: "Email (if new)", type: "email",
+        hint: "They sign in with this address. It does not have to be a family address — a grandparent or hired instructor can teach without a child in the co-op." },
+      // Pre-ticked, because telling somebody they have been given a class is
+      // the normal thing to do and forgetting is the common mistake. Untick
+      // it while building next semester's assignments weeks before anyone is
+      // meant to hear about them.
+      { name: "notify", type: "checkbox", value: true,
+        checkLabel: "Email them the class details now",
+        hint: "They are sent when it meets, where, who it is for, and how to sign in." },
+    ],
+  });
+  if (!v) return;
+
+  try {
+    let teacherId = v.teacher_id;
+    if (!teacherId || teacherId === "__new") {
+      if (!v.email) return toastErr("A new teacher needs an email address to sign in with.");
+      const t = await api.createTeacher({
+        email: v.email.trim().toLowerCase(),
+        display_name: v.display_name?.trim() || null,
+      });
+      teacherId = t.id;
+    }
+    await api.assignTeacher(cls.id, teacherId);
+
+    // Reported separately from the assignment, and after it, on purpose. The
+    // teacher now has the class whatever the mail server did; a send that
+    // failed is a thing to try again with the button on their row, not a
+    // reason to pretend the assignment did not happen.
+    if (v.notify) {
+      const sent = await api.notifyTeacherAssigned(cls.id, teacherId)
+        .catch((e) => ({ ok: false, error: e.message }));
+      if (sent?.ok) toastOk(`Added, and emailed ${sent.sent_to}.`);
+      else toastErr(`Added — but could not email them: ${sent?.error ?? "unknown error"}`);
+    } else {
+      toastOk("Added. They have not been emailed.");
+    }
+    drawClassTeachers(cls);
+  } catch (e) {
+    toastErr(e.message.includes("duplicate") || e.message.includes("unique")
+      ? "There is already a teacher with that email address — pick them from the list instead."
+      : e.message);
+  }
 }

@@ -1022,6 +1022,19 @@ export const api = {
     return unwrap(await db.from("class_teachers").delete().eq("id", id));
   },
 
+  /**
+   * Tell a teacher they have been given a class.
+   *
+   * Server-side because it sends mail, and refused unless the assignment it
+   * describes actually exists — so this is also the "send it again" button on
+   * the class page, not only the one fired when somebody is first added.
+   */
+  notifyTeacherAssigned(classId, teacherId) {
+    return this.callFunction("teacher-notice", {
+      action: "send", class_id: classId, teacher_id: teacherId,
+    });
+  },
+
   async classTeachers(classId) {
     const db = await client();
     return unwrap(await db.from("class_teachers")

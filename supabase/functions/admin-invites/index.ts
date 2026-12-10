@@ -183,7 +183,7 @@ Deno.serve(async (req) => {
 
       await db.rpc("write_audit", {
         p_action: "helper_request_sent",
-        p_entity: "semester",
+        p_entity_type: "semester",
         p_entity_id: semester.id,
         p_details: { sent: hSent.length, failed: hFailed.length },
       });
@@ -242,7 +242,7 @@ Deno.serve(async (req) => {
 
       await db.rpc("write_audit", {
         p_action: "registration_notice_sent",
-        p_entity: "semester",
+        p_entity_type: "semester",
         p_entity_id: semester.id,
         p_details: {
           sent: sent.length,
