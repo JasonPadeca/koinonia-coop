@@ -616,6 +616,18 @@ export const api = {
   },
 
   /**
+   * The one thing about a class a teacher may change. Everything else on a
+   * class — the name, the times, the room, the capacity, the ages, the fees —
+   * stays the office's, so this is a named RPC rather than a table update.
+   */
+  async teacherSetClassDescription(classId, description) {
+    const db = await client();
+    return unwrap(await db.rpc("teacher_set_class_description", {
+      p_class_id: classId, p_description: description,
+    }));
+  },
+
+  /**
    * Who is away on one meeting, among students the caller may see.
    *
    * RLS does the scoping — a teacher gets their own students, a parent gets

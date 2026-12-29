@@ -30,7 +30,7 @@ let ME = null;
 // -----------------------------------------------------------------------------
 (async function boot() {
   // See needsFresh in api.js.
-  if (needsFresh(["teacherClass"])) return;
+  if (needsFresh(["teacherClass", "teacherSetClassDescription"])) return;
 
   if (!IS_CONFIGURED) {
     return render(app, `<div class="wrap page"><div class="note note-danger">
@@ -258,6 +258,7 @@ async function classView(classId) {
           ${eligibilityLabel(c) ? ` · ${esc(eligibilityLabel(c))}` : ""}</div>
       </div>
       <div class="btn-row">
+        <button class="btn" id="editdesc">Edit description</button>
         <a class="btn" href="#/">← All classes</a>
       </div>
     </div>
@@ -342,7 +343,57 @@ async function classView(classId) {
   </div>`));
 
   wireChrome();
+  $("#editdesc")?.addEventListener("click", () => openDescriptionForm(classId, view));
   drawPosts(classId, view, meeting);
+}
+
+// -----------------------------------------------------------------------------
+// Editing the description of your own class.
+//
+// The only thing on a class a teacher may change. The name, the times, the
+// room, the capacity, the ages and the fees stay the office's — so this is a
+// box with one field in it rather than a copy of the Edit Class dialog, and
+// the database enforces the same line rather than trusting this screen to.
+// -----------------------------------------------------------------------------
+function openDescriptionForm(classId, view) {
+  const dlg = document.createElement("dialog");
+  dlg.className = "modal";
+  dlg.innerHTML = `
+    <form method="dialog">
+      <h3>Description of ${esc(view.class.name)}</h3>
+      <div class="field">
+        <label for="d-text">What happens in this class</label>
+        <textarea id="d-text" rows="6" maxlength="4000"
+          placeholder="What you will do, what it is like, who it suits."
+          >${esc(view.class.description ?? "")}</textarea>
+        <div class="hint">Families read this on the class sign-up page.</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" value="cancel" type="submit">Cancel</button>
+        <button class="btn btn-primary" id="d-save" type="button">Save</button>
+      </div>
+    </form>`;
+  document.body.appendChild(dlg);
+  dlg.showModal();
+  dlg.addEventListener("close", () => dlg.remove());
+  dlg.querySelector("#d-text").focus();
+
+  dlg.querySelector("#d-save").addEventListener("click", async () => {
+    const text = dlg.querySelector("#d-text").value;
+    const btn = dlg.querySelector("#d-save");
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+    try {
+      const res = await api.teacherSetClassDescription(classId, text);
+      dlg.close();
+      toastOk(res?.unchanged ? "No change." : "Saved. Families see this now.");
+      await classView(classId);
+    } catch (e) {
+      toastErr(e.message);
+      btn.disabled = false;
+      btn.textContent = "Save";
+    }
+  });
 }
 
 // -----------------------------------------------------------------------------
