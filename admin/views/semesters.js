@@ -12,6 +12,7 @@ import {
   familyPhone, familyEmail,
   toastOk, toastErr, plural, formDialog, confirmDialog, modal, classNotes,
 } from "../../assets/ui.js";
+import { classFields } from "../../assets/class-fields.js";
 import { refresh, go } from "../app.js";
 import { statusBadge } from "./dashboard.js";
 
@@ -433,40 +434,7 @@ async function classDialog(period, existing, siblings = []) {
   const nextOption = Math.max(0, ...siblings.map((c) => c.option_number ?? 0)) + 1;
   const v = await formDialog({
     title: existing ? `Edit ${existing.name}` : "Add Class",
-    fields: [
-      { name: "name", label: "Class name", value: existing?.name, required: true },
-      { name: "teacher_name", label: "Teacher", value: existing?.teacher_name,
-        placeholder: "Jane Smith", hint: "Free text — \"Jane Smith & Bob Jones\" is fine." },
-      { name: "location", label: "Location", value: existing?.location,
-        placeholder: "Fellowship Hall", hint: "Where the class meets. Appears on the printed roster." },
-      { name: "description", label: "Description", type: "textarea", value: existing?.description,
-        hint: "Families see this on the class sign-up page." },
-      // No hints on these three. The labels say what they are, and a
-      // paragraph of explanation under each box was three paragraphs of
-      // noise between the description and the capacity.
-      { name: "prerequisites", label: "Prerequisites", type: "textarea",
-        value: existing?.prerequisites },
-      { name: "materials", label: "Materials", type: "textarea",
-        value: existing?.materials },
-      { name: "class_fees", label: "Class fees", type: "textarea",
-        value: existing?.class_fees },
-      { name: "capacity", label: "Capacity", type: "number", min: 0, value: existing?.capacity,
-        hint: "Leave blank for no limit. Enforced by the database, not the browser." },
-      { name: "adult_helper_limit", label: "Adult helpers wanted", type: "number", min: 0,
-        value: existing?.adult_helper_limit ?? 2,
-        hint: "How many parents this class needs. Shown as 1/2 on the class page, "
-            + "and the Class Helpers screen will not place more than this." },
-      { name: "age_min", label: "Minimum age", type: "number", min: 0, value: existing?.age_min,
-        hint: "Age on the semester's first class day. Blank means no minimum." },
-      { name: "age_max", label: "Maximum age", type: "number", min: 0, value: existing?.age_max },
-      { name: "sex_requirement", label: "Open to", type: "select",
-        value: existing?.sex_requirement ?? "any",
-        options: [{ value: "any", label: "Anyone" },
-                  { value: "female", label: "Girls only" },
-                  { value: "male", label: "Boys only" }] },
-      { name: "option_number", label: "Order in period", type: "number", min: 1,
-        value: existing?.option_number ?? nextOption },
-    ],
+    fields: classFields(existing, { nextOption }),
   });
   if (!v) return;
 
