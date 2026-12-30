@@ -182,7 +182,7 @@ async function openClass(classId, meeting) {
       c.teacher_name ? ` · ${esc(c.teacher_name)}` : ""}${
       c.location ? ` · ${esc(c.location)}` : ""}</p>
 
-    ${c.description ? `<p class="mt">${linkify(c.description)}</p>` : ""}
+    ${c.description ? `<p class="mt desc">${linkify(c.description)}</p>` : ""}
     ${classNotes(c, { extra: "mt" })}
 
     ${posts.length ? `<div class="mt2">

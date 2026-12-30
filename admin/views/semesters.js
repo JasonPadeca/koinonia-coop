@@ -503,7 +503,7 @@ export async function classDetail(app, { id }) {
       for a capacity of ${s.capacity}.</div>` : ""}
 
     ${cls.description || classNotes(cls) ? `<div class="card mb">
-      ${cls.description ? `<p>${linkify(cls.description)}</p>` : ""}
+      ${cls.description ? `<p class="desc">${linkify(cls.description)}</p>` : ""}
       ${classNotes(cls)}
     </div>` : ""}
 

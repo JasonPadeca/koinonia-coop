@@ -1652,3 +1652,20 @@ dialog::backdrop { background: rgba(20, 18, 16, .55); backdrop-filter: blur(2px)
   /* On a printed roster the address is the useful part, not the underline. */
   .meta a, .classnote a, .card p a { text-decoration: none; color: inherit; }
 }
+
+/* -----------------------------------------------------------------------
+   Line breaks people typed into a class description.
+
+   These boxes are written by hand, often as a short list — a line per week,
+   or a line per thing to bring. Collapsing that into one paragraph, which
+   is what HTML does by default, loses the shape the writer gave it. So the
+   newlines are kept, while long lines still wrap to the column.
+
+   pre-wrap, not pre: nothing here is code, and a line that does not fit
+   should fold rather than push the page sideways.
+   ----------------------------------------------------------------------- */
+.desc, .classnote { white-space: pre-wrap; }
+
+/* A description that is now several lines long should not run straight into
+   the Prerequisites/Materials block underneath it. */
+.desc + .classnote { margin-top: .5rem; }

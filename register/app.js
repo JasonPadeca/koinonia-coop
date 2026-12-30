@@ -464,7 +464,7 @@ function renderOption(cls, child, period, editable, hasSeatThisPeriod = false) {
       <span class="info">
         <span class="name">${esc(cls.name)}</span>
         ${meta ? `<span class="meta">${esc(meta)}</span>` : ""}
-        ${cls.description ? `<span class="meta">${linkify(cls.description)}</span>` : ""}
+        ${cls.description ? `<span class="meta desc">${linkify(cls.description)}</span>` : ""}
         ${classNotes(cls, { tag: "span", extra: "meta" })}
         ${!eligible ? `<span class="why">${esc(reasons.join(" · "))} — not eligible for ${esc(child.first_name)}</span>` : ""}
         ${eligible && full && !waitlisted

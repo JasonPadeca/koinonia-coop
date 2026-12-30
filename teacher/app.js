@@ -271,7 +271,7 @@ async function classView(classId) {
          "can he bring his own machine?" on the first morning should not have
          to go and find the sign-up page to answer. -->
     ${c.description || classNotes(c) ? `<div class="card mb">
-      ${c.description ? `<p>${linkify(c.description)}</p>` : ""}
+      ${c.description ? `<p class="desc">${linkify(c.description)}</p>` : ""}
       ${classNotes(c)}
     </div>` : ""}
 

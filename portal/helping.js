@@ -107,7 +107,7 @@ function drawFor(el, parentId) {
                 : ""}
               <span class="hc-need ${full ? "is-full" : ""}">
                 ${c.helpers_have}/${c.helpers_wanted} helpers</span>
-              ${c.description ? `<span class="tiny muted hc-desc">${linkify(c.description)}</span>` : ""}
+              ${c.description ? `<span class="tiny muted hc-desc desc">${linkify(c.description)}</span>` : ""}
             </span>
           </label>`;
         }).join("")}
