@@ -14,7 +14,9 @@
 // =============================================================================
 
 import { api } from "../assets/api.js";
-import { esc, $, $$, render, toastOk, toastErr, plural } from "../assets/ui.js";
+import {
+  esc, $, $$, render, toastOk, toastErr, plural, linkify,
+} from "../assets/ui.js";
 
 let data = null;
 
@@ -105,7 +107,7 @@ function drawFor(el, parentId) {
                 : ""}
               <span class="hc-need ${full ? "is-full" : ""}">
                 ${c.helpers_have}/${c.helpers_wanted} helpers</span>
-              ${c.description ? `<span class="tiny muted hc-desc">${esc(c.description)}</span>` : ""}
+              ${c.description ? `<span class="tiny muted hc-desc">${linkify(c.description)}</span>` : ""}
             </span>
           </label>`;
         }).join("")}

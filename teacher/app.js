@@ -21,7 +21,7 @@ import { classFields } from "../assets/class-fields.js";
 import {
   esc, $, render, fmtDate, fmtTimeRange, toastOk, toastErr, plural, eligibilityLabel,
   classNotes, formDialog,
-} from "../assets/ui.js";
+  linkify,} from "../assets/ui.js";
 
 const app = document.getElementById("app");
 let ME = null;
@@ -271,7 +271,7 @@ async function classView(classId) {
          "can he bring his own machine?" on the first morning should not have
          to go and find the sign-up page to answer. -->
     ${c.description || classNotes(c) ? `<div class="card mb">
-      ${c.description ? `<p>${esc(c.description)}</p>` : ""}
+      ${c.description ? `<p>${linkify(c.description)}</p>` : ""}
       ${classNotes(c)}
     </div>` : ""}
 

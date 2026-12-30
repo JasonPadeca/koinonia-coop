@@ -1630,3 +1630,25 @@ dialog::backdrop { background: rgba(20, 18, 16, .55); backdrop-filter: blur(2px)
   padding-left: .6rem;
 }
 .classnote strong { font-weight: 700; }
+
+/* -----------------------------------------------------------------------
+   Links people typed into a class description.
+
+   They sit in small muted text on the sign-up page and in the class cards,
+   so they take the surrounding colour and earn an underline instead of
+   shouting in accent blue. A pasted address can be longer than the column
+   it lands in, hence the break — a narrow phone should scroll down, not
+   sideways.
+   ----------------------------------------------------------------------- */
+.meta a, .classnote a, .hc-desc a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.meta a:hover, .classnote a:hover, .hc-desc a:hover { color: var(--accent); }
+.meta a, .classnote a, .hc-desc a, .card p a { overflow-wrap: anywhere; }
+
+@media print {
+  /* On a printed roster the address is the useful part, not the underline. */
+  .meta a, .classnote a, .card p a { text-decoration: none; color: inherit; }
+}

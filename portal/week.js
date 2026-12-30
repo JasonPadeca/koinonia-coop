@@ -15,7 +15,7 @@
 import { api } from "../assets/api.js";
 import {
   esc, $, render, fmtDate, fmtTimeRange, toastErr, plural, classNotes,
-} from "../assets/ui.js";
+  linkify,} from "../assets/ui.js";
 
 export async function render_(container, { meetings, onNeedsRefresh }) {
   if (!meetings?.length) {
@@ -182,7 +182,7 @@ async function openClass(classId, meeting) {
       c.teacher_name ? ` · ${esc(c.teacher_name)}` : ""}${
       c.location ? ` · ${esc(c.location)}` : ""}</p>
 
-    ${c.description ? `<p class="mt">${esc(c.description)}</p>` : ""}
+    ${c.description ? `<p class="mt">${linkify(c.description)}</p>` : ""}
     ${classNotes(c, { extra: "mt" })}
 
     ${posts.length ? `<div class="mt2">

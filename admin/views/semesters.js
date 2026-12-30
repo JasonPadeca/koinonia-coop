@@ -11,7 +11,7 @@ import {
   esc, $, render, fmtDate, fmtTimeRange, eligibilityLabel, ageAt,
   familyPhone, familyEmail,
   toastOk, toastErr, plural, formDialog, confirmDialog, modal, classNotes,
-} from "../../assets/ui.js";
+  linkify,} from "../../assets/ui.js";
 import { classFields } from "../../assets/class-fields.js";
 import { refresh, go } from "../app.js";
 import { statusBadge } from "./dashboard.js";
@@ -503,7 +503,7 @@ export async function classDetail(app, { id }) {
       for a capacity of ${s.capacity}.</div>` : ""}
 
     ${cls.description || classNotes(cls) ? `<div class="card mb">
-      ${cls.description ? `<p>${esc(cls.description)}</p>` : ""}
+      ${cls.description ? `<p>${linkify(cls.description)}</p>` : ""}
       ${classNotes(cls)}
     </div>` : ""}
 

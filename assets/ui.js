@@ -384,6 +384,42 @@ export function debounce(fn, ms = 250) {
  * `tag` is span on the sign-up page, where these sit inside a label and a
  * block element would be wrong; `extra` carries that page's own class.
  */
+// -----------------------------------------------------------------------------
+// Turning the web addresses people type into links they can click.
+//
+// Teachers and the office write these boxes by hand, and a supply list that
+// says "order the kit at https://…" is only useful if the address works.
+//
+// The order here is the whole safety argument: escape the text FIRST, then
+// find addresses in what is left. Done the other way round — linkify, then
+// escape — the tags this builds would be escaped into visible rubbish; and
+// building tags around unescaped text is how a class description becomes a
+// way to run script on the sign-up page. Only http and https are matched, so
+// there is no javascript: or data: address to find, and because the text is
+// already escaped it holds no bare quote that could end the href early.
+// -----------------------------------------------------------------------------
+
+// A run that starts http://, https:// or www. and stops before whitespace,
+// angle brackets, quotes or brackets. The last character may not be
+// punctuation, so "see https://example.com." does not swallow the full stop.
+const URL_RE = /\b(?:https?:\/\/|www\.)[^\s<>()"']*[^\s<>()"'.,;:!?]/gi;
+
+/** Escaped text, with any web address in it turned into a link. */
+export function linkify(value) {
+  const text = String(value ?? "");
+  let out = "", last = 0, m;
+  URL_RE.lastIndex = 0;
+  while ((m = URL_RE.exec(text)) !== null) {
+    out += esc(text.slice(last, m.index));
+    const shown = m[0];
+    const href = /^www\./i.test(shown) ? `https://${shown}` : shown;
+    out += `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">`
+         + `${esc(shown)}</a>`;
+    last = m.index + shown.length;
+  }
+  return out + esc(text.slice(last));
+}
+
 export function classNotes(c, { tag = "p", extra = "" } = {}) {
   return [
     ["Prerequisites", c?.prerequisites],
@@ -393,6 +429,6 @@ export function classNotes(c, { tag = "p", extra = "" } = {}) {
     .filter(([, value]) => value)
     .map(([label, value]) =>
       `<${tag} class="classnote${extra ? ` ${extra}` : ""}">` +
-      `<strong>${label}:</strong> ${esc(value)}</${tag}>`)
+      `<strong>${label}:</strong> ${linkify(value)}</${tag}>`)
     .join("");
 }
