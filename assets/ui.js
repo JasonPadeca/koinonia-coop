@@ -385,36 +385,55 @@ export function debounce(fn, ms = 250) {
  * block element would be wrong; `extra` carries that page's own class.
  */
 // -----------------------------------------------------------------------------
-// Turning the web addresses people type into links they can click.
+// Turning the addresses people type into links they can click.
 //
 // Teachers and the office write these boxes by hand, and a supply list that
 // says "order the kit at https://…" is only useful if the address works.
 //
-// The order here is the whole safety argument: escape the text FIRST, then
-// find addresses in what is left. Done the other way round — linkify, then
-// escape — the tags this builds would be escaped into visible rubbish; and
-// building tags around unescaped text is how a class description becomes a
-// way to run script on the sign-up page. Only http and https are matched, so
-// there is no javascript: or data: address to find, and because the text is
-// already escaped it holds no bare quote that could end the href early.
+// The safety argument is that every character on the way out goes through
+// esc() — the text between the matches, the text shown in the link, and the
+// href itself. Nothing reaches the page unescaped, so a description cannot
+// carry a tag, and an escaped href holds no bare quote that could end the
+// attribute early and start an onmouseover. The patterns below also match
+// nothing but http, https, www. and email, so there is no javascript: or
+// data: address for them to find in the first place.
 // -----------------------------------------------------------------------------
 
-// A run that starts http://, https:// or www. and stops before whitespace,
-// angle brackets, quotes or brackets. The last character may not be
-// punctuation, so "see https://example.com." does not swallow the full stop.
-const URL_RE = /\b(?:https?:\/\/|www\.)[^\s<>()"']*[^\s<>()"'.,;:!?]/gi;
+// Two shapes, tried left to right across the text.
+//
+// An email comes first in the pattern, so that the "www.example.com" inside
+// "jane@www.example.com" is not torn off and linked on its own. The domain
+// must end in letters, so "write to jane@gmail.com." leaves the full stop
+// outside the link.
+//
+// Then a web address: a run starting http://, https:// or www. that stops
+// before whitespace, angle brackets, quotes or brackets, and may not end on
+// punctuation — so "see https://example.com." keeps its full stop too.
+//
+// A bare domain is deliberately NOT matched. Requiring www. or a scheme is
+// what keeps ordinary prose safe: these boxes are full of "Week 1-3. Hand
+// stitches" and "$15.00", and anything-with-a-dot would turn those into
+// links to somebody else's website.
+const LINK_RE =
+  /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}|\b(?:https?:\/\/|www\.)[^\s<>()"']*[^\s<>()"'.,;:!?]/gi;
 
-/** Escaped text, with any web address in it turned into a link. */
+/** Escaped text, with any web or email address in it turned into a link. */
 export function linkify(value) {
   const text = String(value ?? "");
   let out = "", last = 0, m;
-  URL_RE.lastIndex = 0;
-  while ((m = URL_RE.exec(text)) !== null) {
+  LINK_RE.lastIndex = 0;
+  while ((m = LINK_RE.exec(text)) !== null) {
     out += esc(text.slice(last, m.index));
     const shown = m[0];
-    const href = /^www\./i.test(shown) ? `https://${shown}` : shown;
-    out += `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">`
-         + `${esc(shown)}</a>`;
+    // Only two shapes can match, so whatever is not a web address is an
+    // email. A mailto: opens their own mail program: it does not want a new
+    // browser tab, and there is no page for a referrer to leak to.
+    const web = /^(?:https?:\/\/|www\.)/i.test(shown);
+    const href = web
+      ? (/^www\./i.test(shown) ? `https://${shown}` : shown)
+      : `mailto:${shown}`;
+    const rest = web ? ` target="_blank" rel="noopener noreferrer"` : "";
+    out += `<a href="${esc(href)}"${rest}>${esc(shown)}</a>`;
     last = m.index + shown.length;
   }
   return out + esc(text.slice(last));
