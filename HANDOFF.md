@@ -474,16 +474,17 @@ meet them without warning.
   Google-says-who-the-admins-table-says-whether, `§31` is the keepalive), but
   most are not. Do not pretend to follow one. Either ask Ben for the document or
   treat the surrounding comment as the whole of the explanation.
-- **`SETUP.md` is first-time setup and is partly stale.** It was written when
-  this lived inside another repository, so every path in it begins `coop/`, its
-  URLs are the old `jasonpadeca.com/coop/…` ones, it says there are four edge
-  functions when there are eight, and it shows the old `eyJhbGciOi…` anon-key
-  format rather than the `sb_publishable_…` key now in use. The *procedures* are
-  still broadly right; the paths and counts are not.
-- **`tools/mirror-site.py` is obsolete.** It mirrors the live `koinoniaphx.com`
-  into the project — which is now this repository, so it mirrors the site into
-  itself. It dates from when the public pages were a WordPress site being copied.
-  Retiring it is an open question Ben has not answered.
+- **`SETUP.md` is first-time setup, not a description of the system.** It was
+  brought up to date on 31 December 2026 — paths, URLs, the eight edge
+  functions, the 43 migrations, the current key format and the real configured
+  settings values. It is still a *setup* document: it tells you how the thing
+  was stood up, not how it works. Its last section is the troubleshooting list.
+- **`tools/mirror-site.py` is obsolete and now says so at the top of the file.**
+  It mirrors the live `koinoniaphx.com` into the project — which is now this
+  repository, so it would fetch the site from itself and overwrite the wording
+  `publish-site.py` had baked in. It dates from when the public pages were a
+  WordPress site being copied. Whether to delete it outright is still Ben's
+  call.
 - **No tests for 0038–0043** (§8).
 - **The admin Edit Class dialog loses typing on a server error** (§6).
 - **`admin/views/proposals.js:86`** renders a parent-submitted proposal
@@ -492,9 +493,8 @@ meet them without warning.
 - **No length caps in the class form.** The server refuses a description over
   4000 characters; the browser does not stop anyone typing one. The teacher side
   degrades gracefully via the retry loop; the admin side does not.
-- **`tools/publish-site.py`'s docstring** still names
-  `coop-publish-site.yml`, the workflow in the old repository. The one here is
-  `publish-site.yml`.
+- ~~`tools/publish-site.py`'s docstring named the old repository's workflow.~~
+  Fixed 31 December 2026.
 - **Two privacy items in live data**, flagged to Ben and left alone: the Creative
   Space class description contains a helper's personal Gmail address and a
   `usp=sharing` Google Doc link, both on the public sign-up page. Unchanged in

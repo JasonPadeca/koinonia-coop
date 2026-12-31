@@ -1,4 +1,19 @@
 """
+OBSOLETE -- DO NOT RUN. Kept as history; see HANDOFF.md section 11.
+
+This was written when the group's public pages were a WordPress site at
+koinoniaphx.com and this project only needed a faithful copy of them to sit
+behind. That copy is now the real thing: koinoniaphx.com is served from this
+repository, by GitHub Pages. So running this would fetch the site from itself
+and overwrite it with whatever it found -- including the wording that
+publish-site.py has baked in from site_content.
+
+Edit the public pages through Admin -> Website, which writes site_content and
+is picked up by .github/workflows/publish-site.yml. Edit their structure by
+editing the HTML here directly.
+
+Whether to delete this file outright is an open question for Ben.
+
 Mirror the live koinoniaphx.com pages into the project, byte-faithfully enough
 that the group sees their own site.
 

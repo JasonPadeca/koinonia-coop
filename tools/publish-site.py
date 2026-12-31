@@ -2,7 +2,7 @@
 """
 Bake administrator edits into the public HTML files.
 
-Run by .github/workflows/coop-publish-site.yml on a schedule. Fetches whatever
+Run by .github/workflows/publish-site.yml on a schedule. Fetches whatever
 has been changed in site_content, rewrites the matching blocks in the real
 files, and commits only if something actually differs.
 
